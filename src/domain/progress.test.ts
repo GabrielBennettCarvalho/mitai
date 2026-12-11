@@ -43,6 +43,19 @@ describe('setProgress', () => {
     expect(result.startedAt).toBe(TODAY)
   })
 
+  it('keeps a planned title at 0 episodes as planned, with no start date', () => {
+    const result = setProgress(makeEntry(), 0, NOW)
+    expect(result.status).toBe('planned')
+    expect(result.startedAt).toBeNull()
+  })
+
+  it('gives a dropped title with no start date one when it is resumed', () => {
+    const entry = makeEntry({ status: 'dropped', progress: 3, startedAt: null })
+    const result = setProgress(entry, 4, NOW)
+    expect(result.status).toBe('watching')
+    expect(result.startedAt).toBe(TODAY)
+  })
+
   it('resumes a dropped title and keeps its original start date', () => {
     const entry = makeEntry({ status: 'dropped', progress: 3, startedAt: '2026-03-01' })
     const result = setProgress(entry, 4, NOW)
@@ -55,6 +68,13 @@ describe('setProgress', () => {
     const result = setProgress(entry, 28, NOW)
     expect(result.status).toBe('completed')
     expect(result.finishedAt).toBe(TODAY)
+  })
+
+  it('keeps the original finish date when a completed title is set to its last episode again', () => {
+    const entry = makeEntry({ status: 'completed', progress: 28, finishedAt: '2026-11-30' })
+    const result = setProgress(entry, 28, NOW)
+    expect(result.status).toBe('completed')
+    expect(result.finishedAt).toBe('2026-11-30')
   })
 
   it('never completes a title whose episode count is unknown', () => {
