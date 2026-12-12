@@ -5,24 +5,42 @@ export type Status = 'planned' | 'watching' | 'completed' | 'dropped'
 /** A calendar date in the user's time zone, as 'YYYY-MM-DD'. */
 export type LocalDate = string
 
-/** Where a title's metadata came from. Null for titles added by hand. */
-export interface SourceRef {
-  provider: 'anilist' | 'tmdb'
-  externalId: string
-  posterUrl: string | null
+/** TMDB numbers movies and series separately, so an id means nothing without its type. */
+export interface TmdbRef {
+  type: 'tv' | 'movie'
+  id: number
 }
 
-/** One title in the user's library. Plain data: rules live in functions, not here. */
-export interface Entry {
+export interface Season {
+  number: number
+  name: string
+  episodes: number
+}
+
+/** A series or movie in the shared catalogue. The user never edits this. */
+export interface Title {
   id: string
-  title: string
+  name: string
+  /** Names in other languages, so search can match any of them. */
+  otherNames: string[]
   mediaType: MediaType
+  posterUrl: string | null
+  /** Without specials. A movie is one season with one episode. Empty when unknown. */
+  seasons: Season[]
+  /** No more episodes are coming: the series ended or was cancelled, or the movie is out. */
+  ended: boolean
+  /** Null for titles added by hand. */
+  tmdb: TmdbRef | null
+}
+
+/** What one user recorded about one title. A catalogue refresh never changes this. */
+export interface LibraryEntry {
+  userId: string
+  titleId: string
   status: Status
-  /** Episodes watched. A movie counts as one episode. */
+  /** Episodes watched across the whole series. */
   progress: number
-  /** Null while unknown, e.g. for a show that is still airing. A movie has 1. */
-  totalEpisodes: number | null
-  /** 1–10, or null when not rated. */
+  /** 1–10 for the whole series, or null when not rated. */
   score: number | null
   notes: string
   startedAt: LocalDate | null
@@ -30,5 +48,4 @@ export interface Entry {
   /** ISO timestamps. */
   addedAt: string
   updatedAt: string
-  source: SourceRef | null
 }

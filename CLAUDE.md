@@ -21,16 +21,16 @@ Build one thin path end to end first: search for a series, add it, see it in the
 - Keep it simple. Ask before adding a dependency.
 
 ## Code structure
-Agreed, not built yet: one repository with three npm workspaces. `domain` (rules and types) is shared by `web` (the React site) and `api` (the server), and those two never import each other.
-
-The code today is still a single package. `Entry` and `LibraryStore` date from before decision 0004 and will change.
+One repository with npm workspaces. Run the scripts in the root `package.json`.
 ```
 docs/             ROADMAP.md, decisions/
-src/
-  domain/         rules and types: pure TS, with the LibraryStore and MetadataSource interfaces
-  ui/             React, grouped by feature, shared pieces in components/
+domain/src/       @mitai/domain: types (Title, LibraryEntry), rules, the MetadataSource interface
+  testing/        makeTitle and makeEntry, for tests only
+web/src/          @mitai/web: the React site
+  ui/             grouped by feature, shared pieces in components/
+api/              the server (not created yet)
 ```
-- **Dependencies point inward.** Everything else uses `domain`. `domain` never imports React, browser APIs, `fetch` or the database.
+- **Dependencies point inward.** `web` and `api` use `domain` through `@mitai/domain` and never import each other. `domain` never imports React, browser APIs, `fetch` or the database; its `tsconfig.json` makes browser code a compile error.
 - **Domain rules are pure functions on immutable data** (decision 0002). They take the current time as an argument instead of reading the clock, so they are easy to test.
 - One module, one job. Small files with clear names.
 - In `ui/`, code used by one feature lives in that feature's folder. It moves to `components/` once a second feature uses it.
@@ -42,7 +42,7 @@ Claude writes a lot of the code, but I must be able to understand and defend eve
 - **Tests are part of done.** Domain logic, sources and storage get unit tests. A bug fix comes with a test that reproduces the bug. A change is done when `npm run typecheck`, `npm run lint` and `npm test` pass, not when it looks like it works.
 - **Fix causes, not symptoms.**
 - **Name the shortcuts.** If something is a workaround, say so in the summary and leave a `TODO` explaining why.
-- **No speculative code.** No abstractions or features "for later" beyond the agreed interfaces (`LibraryStore`, `MetadataSource`).
+- **No speculative code.** No abstractions or features "for later" beyond the agreed interface (`MetadataSource`).
 - **I write parts myself too, but exercises are not the focus.** Once a design is agreed, offer me a piece if writing it teaches something real (small, self-contained, about an hour, because I also have exams). If I take it, set it up with a stub and failing tests, then review what I write. Otherwise Claude writes it and I review. Plumbing (config, boilerplate, CI) stays with Claude.
 
 ## Designing together

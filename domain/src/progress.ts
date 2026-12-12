@@ -1,81 +1,98 @@
-import { toLocalDate } from './dates';
-import type { Entry, Status } from './types'
+import { toLocalDate } from './dates'
+import type { LibraryEntry, Status, Title } from './types'
 
 // The rules for progress and status. If you change one, update progress.test.ts too.
 //
-// setProgress(entry, progress, now)
-//   1. `progress` must be a whole number >= 0, and <= totalEpisodes when that is known.
+// setProgress(entry, title, progress, now)
+//   1. `progress` must be a whole number >= 0, and <= the title's episodes when known.
 //      Otherwise throw a RangeError.
-//   2. Progress above 0 on a Plan to watch or Dropped title makes it Watching,
-//      and sets startedAt to today if it was empty.
-//   3. Reaching totalEpisodes (when known) makes it Completed, and sets startedAt
-//      and finishedAt to today if they were empty.
-//   4. Going below totalEpisodes on a Completed title makes it Watching again
-//      and clears finishedAt.
+//   2. The last episode of a title that has ended makes it Completed.
+//   3. Anything above 0 makes a Plan to watch or Dropped title Watching.
+//   4. A Completed title goes back to Watching when its progress changes to anything
+//      but the last episode. This also covers a series that came back with new episodes.
 //
-// setStatus(entry, status, now)
-//   - Completed: progress becomes totalEpisodes (when known); startedAt and
-//     finishedAt are set to today if empty.
+// setStatus(entry, title, status, now)
+//   - Completed: only for a title that has ended, otherwise throw a RangeError.
+//     Progress becomes the last episode (when known); startedAt and finishedAt are
+//     set to today if empty.
 //   - Watching: startedAt set to today if empty; finishedAt cleared.
 //   - Plan to watch: progress back to 0; startedAt and finishedAt cleared.
 //   - Dropped: keeps progress and dates.
 //
 // Both functions:
 //   - return a NEW entry and never change the one passed in (decision 0002),
-//   - set updatedAt to now.toISOString(),
-//   - use toLocalDate(now) from './dates' for "today".
+//   - set updatedAt to now.
 
-
-export function setProgress(entry: Entry, progress: number, now: Date): Entry {
-  
-  let newEntry: Entry = {...entry} 
-  if (!Number.isInteger(progress) || progress < 0 || (entry.totalEpisodes !== null && progress > entry.totalEpisodes)) {
-      throw new RangeError('Progress must be a whole number between 0 and total number of episodes')
-  }
-
-  if (progress > 0 ) {
-    if (newEntry.status === 'planned' || newEntry.status === 'dropped' )  {
-      newEntry = setStatus(entry, 'watching', now)
-    }
-
-  }
-  if (entry.totalEpisodes !== null) {
-    if (progress === entry.totalEpisodes) {
-      newEntry = setStatus(entry, 'completed', now)
-    }
-    else if (progress < entry.totalEpisodes && entry.status === 'completed') {
-      newEntry = setStatus(entry, 'watching', now)
-    }
-  }
-  newEntry.updatedAt = now.toISOString()
-  newEntry.progress = progress
-
-  return newEntry
+/** Episodes in the whole series, or null when unknown. */
+export function totalEpisodes(title: Title): number | null {
+  if (title.seasons.length === 0) return null
+  return title.seasons.reduce((sum, season) => sum + season.episodes, 0)
 }
 
-export function setStatus(entry: Entry, status: Status, now: Date): Entry {
-  const newEntry: Entry = {...entry}
-  newEntry.status = status
-  switch(status) {
-    case 'completed': 
-      newEntry.progress = entry.totalEpisodes ?? newEntry.progress
-      newEntry.startedAt = newEntry.startedAt ?? toLocalDate(now)
-      newEntry.finishedAt = newEntry.finishedAt ?? toLocalDate(now)
+export function setProgress(
+  entry: LibraryEntry,
+  title: Title,
+  progress: number,
+  now: Date,
+): LibraryEntry {
+  const total = totalEpisodes(title)
+  if (!Number.isInteger(progress) || progress < 0 || (total !== null && progress > total)) {
+    const range = total === null ? 'of 0 or more' : `from 0 to ${total}`
+    throw new RangeError(`Progress must be a whole number ${range}`)
+  }
+
+  const status = statusAfterProgress(entry, title, progress)
+  const updated = status === entry.status ? entry : setStatus(entry, title, status, now)
+  return { ...updated, progress, updatedAt: now.toISOString() }
+}
+
+function statusAfterProgress(entry: LibraryEntry, title: Title, progress: number): Status {
+  const total = totalEpisodes(title)
+  if (title.ended && progress > 0 && progress === total) return 'completed'
+
+  switch (entry.status) {
+    case 'planned':
+    case 'dropped':
+      return progress > 0 ? 'watching' : entry.status
+    case 'completed':
+      // With no known total there is no last episode to fall short of.
+      return total !== null && progress !== entry.progress ? 'watching' : 'completed'
+    case 'watching':
+      return 'watching'
+  }
+}
+
+export function setStatus(
+  entry: LibraryEntry,
+  title: Title,
+  status: Status,
+  now: Date,
+): LibraryEntry {
+  const today = toLocalDate(now)
+  const updated: LibraryEntry = { ...entry, status, updatedAt: now.toISOString() }
+
+  switch (status) {
+    case 'completed':
+      if (!title.ended) {
+        throw new RangeError('A title that is still being released cannot be Completed')
+      }
+      updated.progress = totalEpisodes(title) ?? entry.progress
+      updated.startedAt ??= today
+      updated.finishedAt ??= today
       break
-    case 'watching': 
-      newEntry.startedAt = newEntry.startedAt ?? toLocalDate(now)
-      newEntry.finishedAt = null
+    case 'watching':
+      updated.startedAt ??= today
+      updated.finishedAt = null
       break
     case 'planned':
-      newEntry.progress = 0
-      newEntry.startedAt = null
-      newEntry.finishedAt = null
+      updated.progress = 0
+      updated.startedAt = null
+      updated.finishedAt = null
       break
-    case 'dropped': 
+    case 'dropped':
       break
     default:
       throw new Error(`Invalid status: ${status satisfies never}`)
   }
-  newEntry.updatedAt = now.toISOString()
-  return newEntry
+  return updated
 }

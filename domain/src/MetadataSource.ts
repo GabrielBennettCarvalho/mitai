@@ -1,15 +1,15 @@
-import type { MediaType, SourceRef } from './types'
+import type { MediaType, TmdbRef } from './types'
 
-/** One search hit, ready to become an Entry when the user adds it. */
+/** One search hit. Seasons and episode counts are only fetched when the user adds it. */
 export interface SearchResult {
-  source: SourceRef
-  title: string
+  tmdb: TmdbRef
+  name: string
   mediaType: MediaType
-  totalEpisodes: number | null
   year: number | null
+  posterUrl: string | null
 }
 
-/** A metadata provider such as AniList or TMDB. */
+/** Where titles come from. Implemented with TMDB in the API. */
 export interface MetadataSource {
   search(query: string): Promise<SearchResult[]>
 }
