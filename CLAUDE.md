@@ -24,22 +24,26 @@ Build one thin path end to end first: search for a series, add it, see it in the
 One repository with npm workspaces. Run the scripts in the root `package.json`.
 ```
 docs/             ROADMAP.md, decisions/
-domain/src/       @mitai/domain: types (Title, LibraryEntry), rules, the MetadataSource interface
+domain/src/       @mitai/domain: types, rules, library filtering, the MetadataSource interface
   testing/        makeTitle and makeEntry, for tests only
 web/src/          @mitai/web: the React site
-  ui/             grouped by feature, shared pieces in components/
+  api/client.ts   the only code that calls our API
+  router.tsx      page addresses, Link and navigate
+  ui/             library/, search/, layout/, theme/, shared pieces in components/
+  ui/styles/      tokens.css has every colour and size
 api/src/          @mitai/api: the server
   app.ts          the endpoints; server.ts starts them
   db/             tables (schema.ts) and queries
   tmdb/           TmdbSource, the only code that talks to TMDB
 api/migrations/   generated SQL: change schema.ts, then run `npm run db:generate --workspace api`
 ```
-- **Run it:** `npm run dev:api` (port 3000) and `npm run dev` (the site). The TMDB token goes in `api/.env`, copied from `api/.env.example`. Never commit it or paste it in chat.
+- **Run it:** `npm run dev:api` (port 3000) and `npm run dev` (the site, port 5173), in two terminals. The TMDB token goes in `api/.env`, copied from `api/.env.example`. Never commit it or paste it in chat.
 - **Local database:** PGlite, which is Postgres inside Node, saved in `api/.data/`. Tests use one in memory.
 - **No login yet:** the API uses one fixed user and only listens on this computer. It must not be deployed until there is a login.
 - **Dependencies point inward.** `web` and `api` use `domain` through `@mitai/domain` and never import each other. `domain` never imports React, browser APIs, `fetch` or the database; its `tsconfig.json` makes browser code a compile error.
 - **Domain rules are pure functions on immutable data** (decision 0002). They take the current time as an argument instead of reading the clock, so they are easy to test.
 - One module, one job. Small files with clear names.
+- **Styling:** each component has its own `.module.css` next to it. Colours and sizes come only from `tokens.css`, which has a light and a dark value for each. Text needs 4.5:1 contrast and controls 3:1, so measure before changing a colour. Yellow means "do this" and nothing else.
 - In `ui/`, code used by one feature lives in that feature's folder. It moves to `components/` once a second feature uses it.
 
 ## Engineering, not vibe coding
