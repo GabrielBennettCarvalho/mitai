@@ -1,0 +1,39 @@
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.options button {
+  min-height: var(--control-height);
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.options button:hover {
+  background: var(--page);
+}
+
+/* The chosen one is filled in, not only a different colour. */
+.options button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--panel);
+  font-weight: 600;
+}
+
+.options button[aria-disabled='true'] {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-quiet);
+  cursor: not-allowed;
+}
+
+.reason {
+  margin-top: 0.625rem;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+}

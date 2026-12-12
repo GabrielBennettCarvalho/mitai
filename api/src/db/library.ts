@@ -1,13 +1,11 @@
-import type { LibraryEntry, Title } from '@mitai/domain'
+import { applyChange } from '@mitai/domain'
+import type { EntryChange, LibraryEntry, LibraryItem } from '@mitai/domain'
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import type { Database } from './connect.ts'
-import { libraryEntries, seasons, titleNames, titles } from './schema.ts'
+import { libraryEntries, progressHistory, seasons, titleNames, titles } from './schema.ts'
 
-/** What a user recorded, together with the title it's about. */
-export interface LibraryItem {
-  entry: LibraryEntry
-  title: Title
-}
+/** The database itself, or a transaction on it. */
+type Reader = Pick<Database, 'select'>
 
 /** Adds an entry unless the user already has that title. Says whether it was added. */
 export async function addEntry(db: Database, entry: LibraryEntry): Promise<boolean> {
@@ -25,7 +23,7 @@ export async function listLibrary(db: Database, userId: string): Promise<Library
 }
 
 export async function findItem(
-  db: Database,
+  db: Reader,
   userId: string,
   titleId: string,
 ): Promise<LibraryItem | null> {
@@ -33,7 +31,56 @@ export async function findItem(
   return item ?? null
 }
 
-async function readItems(db: Database, userId: string, titleId?: string): Promise<LibraryItem[]> {
+/** Applies a change by the rules and saves the result. Null when the user doesn't have the title. */
+export async function changeEntry(
+  db: Database,
+  userId: string,
+  titleId: string,
+  change: EntryChange,
+  now: Date,
+): Promise<LibraryItem | null> {
+  return db.transaction(async (tx) => {
+    const isThisEntry = and(eq(libraryEntries.userId, userId), eq(libraryEntries.titleId, titleId))
+    // Lock the row, so two changes at once can't both start from the same old progress.
+    await tx.select().from(libraryEntries).where(isThisEntry).for('update')
+    const item = await findItem(tx, userId, titleId)
+    if (!item) return null
+
+    const entry = applyChange(item.entry, item.title, change, now)
+    await tx
+      .update(libraryEntries)
+      .set({
+        status: entry.status,
+        progress: entry.progress,
+        startedAt: entry.startedAt,
+        finishedAt: entry.finishedAt,
+        updatedAt: now,
+      })
+      .where(isThisEntry)
+    if (entry.progress !== item.entry.progress) {
+      await tx.insert(progressHistory).values({
+        userId,
+        titleId,
+        fromProgress: item.entry.progress,
+        toProgress: entry.progress,
+        cause: 'status' in change ? 'status' : 'episodes',
+        changedAt: now,
+      })
+    }
+    return { entry, title: item.title }
+  })
+}
+
+/** Removes the entry and its history. The title stays in the catalogue, which is shared. */
+export async function removeEntry(db: Database, userId: string, titleId: string): Promise<boolean> {
+  const removed = await db
+    .delete(libraryEntries)
+    .where(and(eq(libraryEntries.userId, userId), eq(libraryEntries.titleId, titleId)))
+    .returning({ titleId: libraryEntries.titleId })
+  return removed.length > 0
+}
+
+async function readItems(db: Reader, userId: string, titleId?: string): Promise<LibraryItem[]> {
   const rows = await db
     .select({ entry: libraryEntries, title: titles })
     .from(libraryEntries)
@@ -67,6 +114,7 @@ async function readItems(db: Database, userId: string, titleId?: string): Promis
     title: {
       id: title.id,
       name: title.name,
+      originalName: title.originalName,
       otherNames: nameRows.filter((row) => row.titleId === title.id).map((row) => row.name),
       mediaType: title.mediaType,
       posterUrl: title.posterUrl,

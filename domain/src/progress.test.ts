@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { setProgress, setStatus, totalEpisodes } from './progress.ts'
+import { RuleError, setProgress, setStatus, totalEpisodes } from './progress.ts'
 import { makeEntry } from './testing/makeEntry.ts'
 import { makeTitle } from './testing/makeTitle.ts'
 
@@ -24,9 +24,9 @@ describe('totalEpisodes', () => {
 describe('setProgress', () => {
   it('rejects negative, fractional and too-large progress', () => {
     const entry = makeEntry()
-    expect(() => setProgress(entry, ended, -1, NOW)).toThrow(RangeError)
-    expect(() => setProgress(entry, ended, 1.5, NOW)).toThrow(RangeError)
-    expect(() => setProgress(entry, ended, 29, NOW)).toThrow(RangeError)
+    expect(() => setProgress(entry, ended, -1, NOW)).toThrow(RuleError)
+    expect(() => setProgress(entry, ended, 1.5, NOW)).toThrow(RuleError)
+    expect(() => setProgress(entry, ended, 29, NOW)).toThrow(RuleError)
   })
 
   it('allows any whole number when the episode count is unknown', () => {
@@ -58,6 +58,19 @@ describe('setProgress', () => {
     const result = setProgress(entry, ended, 4, NOW)
     expect(result.status).toBe('watching')
     expect(result.startedAt).toBe('2026-03-01')
+  })
+
+  it('leaves the start date empty when jumping ahead, which is catching up, not starting today', () => {
+    const result = setProgress(makeEntry(), ended, 20, NOW)
+    expect(result.status).toBe('watching')
+    expect(result.startedAt).toBeNull()
+  })
+
+  it('leaves both dates empty when jumping straight to the end', () => {
+    const result = setProgress(makeEntry(), ended, 28, NOW)
+    expect(result.status).toBe('completed')
+    expect(result.startedAt).toBeNull()
+    expect(result.finishedAt).toBeNull()
   })
 
   it('carries on into the next season', () => {
@@ -133,6 +146,7 @@ describe('setProgress', () => {
     it('reopens it on the first new episode', () => {
       const result = setProgress(entry, revived, 29, NOW)
       expect(result.status).toBe('watching')
+      expect(result.startedAt).toBeNull()
       expect(result.finishedAt).toBeNull()
     })
 
@@ -157,16 +171,27 @@ describe('setProgress', () => {
 })
 
 describe('setStatus', () => {
-  it('fills progress and both dates when marking completed', () => {
+  it('fills progress but no dates when going straight from plan to watch to completed', () => {
     const result = setStatus(makeEntry(), ended, 'completed', NOW)
     expect(result.progress).toBe(28)
-    expect(result.startedAt).toBe(TODAY)
+    expect(result.startedAt).toBeNull()
+    expect(result.finishedAt).toBeNull()
+  })
+
+  it('finishes a title being watched today, without guessing a missing start date', () => {
+    const entry = makeEntry({ status: 'watching', progress: 20, startedAt: null })
+    const result = setStatus(entry, ended, 'completed', NOW)
+    expect(result.startedAt).toBeNull()
     expect(result.finishedAt).toBe(TODAY)
+  })
+
+  it('starts a planned title today when marking watching', () => {
+    expect(setStatus(makeEntry(), ended, 'watching', NOW).startedAt).toBe(TODAY)
   })
 
   it('refuses to complete a series still being released', () => {
     const entry = makeEntry({ status: 'watching', progress: 28 })
-    expect(() => setStatus(entry, ongoing, 'completed', NOW)).toThrow(RangeError)
+    expect(() => setStatus(entry, ongoing, 'completed', NOW)).toThrow(RuleError)
   })
 
   it('leaves progress alone when completing a title with an unknown episode count', () => {
@@ -179,10 +204,10 @@ describe('setStatus', () => {
     expect(setStatus(entry, ended, 'completed', NOW).startedAt).toBe('2026-02-02')
   })
 
-  it('sets the start date and clears the finish date when marking watching', () => {
+  it('clears the finish date, and does not invent a start date, when reopening a completed title', () => {
     const entry = makeEntry({ status: 'completed', progress: 28, finishedAt: '2026-11-30' })
     const result = setStatus(entry, ended, 'watching', NOW)
-    expect(result.startedAt).toBe(TODAY)
+    expect(result.startedAt).toBeNull()
     expect(result.finishedAt).toBeNull()
   })
 

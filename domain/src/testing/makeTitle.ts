@@ -5,7 +5,8 @@ export function makeTitle(overrides: Partial<Title> = {}): Title {
   return {
     id: 't1',
     name: 'Frieren',
-    otherNames: ['Sousou no Frieren'],
+    originalName: '葬送のフリーレン',
+    otherNames: ['葬送のフリーレン', 'Sousou no Frieren'],
     mediaType: 'anime',
     posterUrl: null,
     seasons: [

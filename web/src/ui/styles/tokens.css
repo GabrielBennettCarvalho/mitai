@@ -1,0 +1,52 @@
+/*
+ * Every colour and size the site uses. Components only refer to these names, so the look
+ * can change here without touching them.
+ *
+ * light-dark(a, b) picks a in light mode and b in dark mode. Text pairs have at least
+ * 4.5:1 contrast and controls 3:1 (WCAG AA): measure again before changing a colour.
+ */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#e9e4f4, #16131f);
+  --panel: light-dark(#f8f6fd, #221d30);
+  --text: light-dark(#1d182b, #ece9f4);
+  --text-quiet: light-dark(#554d6c, #aaa3bf);
+  --text-error: light-dark(#a3261b, #ff9d8f);
+  --divider: light-dark(#d3cbe6, #332c47);
+  --outline: light-dark(#7b7295, #6f6689);
+  --focus: light-dark(#5b3fb8, #ffd166);
+
+  /* The one strong colour: "do this". On light it needs a dark border to stand out. */
+  --action: #ffd166;
+  --action-hover: #ffdc8a;
+  --action-text: #2b2000;
+  --action-border: light-dark(#1d182b, #ffd166);
+
+  /* Each title gets one of these. */
+  --title-1: light-dark(#b83a27, #ff8a75);
+  --title-2: light-dark(#16648f, #6cc4f5);
+  --title-3: light-dark(#8f5a00, #ffd166);
+  --title-4: light-dark(#1c6d43, #6fd6a0);
+  --title-5: light-dark(#a32b68, #f59ac6);
+  --on-title: light-dark(#ffffff, #16131f);
+
+  --font: 'M PLUS 2 Variable', 'Hiragino Sans', 'Yu Gothic UI', system-ui, sans-serif;
+  --size-small: 0.8125rem;
+  --size-body: 1rem;
+  --size-heading: 1.375rem;
+
+  --radius-control: 6px;
+  --radius-poster: 4px;
+  /* Tall enough to tap comfortably. */
+  --control-height: 2.75rem;
+  --page-margin: clamp(1rem, 4vw, 2.5rem);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

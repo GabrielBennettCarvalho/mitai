@@ -1,0 +1,41 @@
+/*
+ * The top stays in place and only the bottom moves. If the dialog were centred, a section
+ * appearing would push the buttons out from under a finger that's about to tap again.
+ */
+.dialog {
+  --gap-above: min(4rem, 6dvh);
+  width: min(32rem, calc(100% - 2 * var(--page-margin)));
+  max-height: calc(100dvh - var(--gap-above) - 1rem);
+  margin: var(--gap-above) auto auto;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  color: var(--text);
+  outline: none;
+}
+
+.dialog::backdrop {
+  background: rgb(12 9 20 / 65%);
+}
+
+.content {
+  padding: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .dialog {
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - var(--gap-above));
+    max-height: none;
+    margin: var(--gap-above) 0 0;
+    border-width: 1px 0 0;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .content {
+    padding: 1.25rem var(--page-margin) calc(1.25rem + env(safe-area-inset-bottom));
+  }
+}

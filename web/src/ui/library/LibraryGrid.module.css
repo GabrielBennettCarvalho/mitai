@@ -1,0 +1,44 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 25vw), 1fr));
+  gap: 1.5rem clamp(0.625rem, 2vw, 1rem);
+}
+
+.card {
+  display: block;
+  border-radius: var(--radius-poster);
+  text-decoration: none;
+}
+
+.card:hover .name {
+  text-decoration: underline;
+}
+
+.name,
+.detail {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.name {
+  margin-top: 0.5rem;
+  -webkit-line-clamp: 2;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.detail {
+  margin-top: 0.125rem;
+  -webkit-line-clamp: 1;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+}
+
+.placeholder {
+  aspect-ratio: 2 / 3;
+  background: var(--divider);
+  border-radius: var(--radius-poster);
+}

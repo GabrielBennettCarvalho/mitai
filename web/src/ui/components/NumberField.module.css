@@ -1,0 +1,10 @@
+.field {
+  width: 4.5rem;
+  min-height: var(--control-height);
+  background: var(--page);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+}

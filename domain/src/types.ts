@@ -21,7 +21,9 @@ export interface Season {
 export interface Title {
   id: string
   name: string
-  /** Names in other languages, so search can match any of them. */
+  /** The name in its own language, like 葬送のフリーレン. Null when it's the same as `name`. */
+  originalName: string | null
+  /** Every other known name, the original included, so search can match any of them. */
   otherNames: string[]
   mediaType: MediaType
   posterUrl: string | null
@@ -48,4 +50,10 @@ export interface LibraryEntry {
   /** ISO timestamps. */
   addedAt: string
   updatedAt: string
+}
+
+/** What a user recorded, together with the title it's about. */
+export interface LibraryItem {
+  entry: LibraryEntry
+  title: Title
 }

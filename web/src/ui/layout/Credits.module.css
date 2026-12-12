@@ -1,0 +1,6 @@
+.credits {
+  padding: 1rem 0;
+  border-top: 1px solid var(--divider);
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+}

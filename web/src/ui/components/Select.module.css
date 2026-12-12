@@ -1,0 +1,36 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--size-small);
+}
+
+.field label {
+  color: var(--text-quiet);
+}
+
+.control {
+  position: relative;
+  flex: 1;
+}
+
+/* Browsers push their own arrow right up against the border, so this draws its own. */
+.control select {
+  appearance: none;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 2.5rem 0 0.875rem;
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.control svg {
+  position: absolute;
+  top: 50%;
+  right: 0.875rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}

@@ -20,6 +20,7 @@ export async function saveTitle(db: Database, title: TitleData, now: Date): Prom
       .insert(titles)
       .values({
         name: title.name,
+        originalName: title.originalName,
         mediaType: title.mediaType,
         posterUrl: title.posterUrl,
         ended: title.ended,

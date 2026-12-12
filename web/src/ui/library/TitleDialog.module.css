@@ -1,0 +1,38 @@
+.top {
+  display: flex;
+  gap: 1rem;
+}
+
+.poster {
+  flex: none;
+  width: 5.5rem;
+}
+
+.about {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.about h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.about p {
+  margin-top: 0.25rem;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.close {
+  margin-left: auto;
+}

@@ -1,11 +1,12 @@
-import { newEntry } from '@mitai/domain'
-import type { MetadataSource, TmdbRef } from '@mitai/domain'
+import { newEntry, RuleError } from '@mitai/domain'
+import type { MetadataSource } from '@mitai/domain'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { validator } from 'hono/validator'
 import { findTitleId, saveTitle } from './db/catalogue.ts'
 import type { Database } from './db/connect.ts'
-import { addEntry, findItem, listLibrary } from './db/library.ts'
+import { addEntry, changeEntry, findItem, listLibrary, removeEntry } from './db/library.ts'
+import { isUuid, parseEntryChange, parseTmdbRef } from './requests.ts'
 import { TmdbError } from './tmdb/TmdbSource.ts'
 
 interface Dependencies {
@@ -22,6 +23,7 @@ export function createApp({ db, metadata, userId, now = () => new Date() }: Depe
 
   app.onError((error, c) => {
     if (error instanceof HTTPException) return c.json({ error: error.message }, error.status)
+    if (error instanceof RuleError) return c.json({ error: error.message }, 409)
     console.error(error)
     if (error instanceof TmdbError) {
       return c.json({ error: "TMDB isn't answering. Try again in a moment." }, 502)
@@ -53,17 +55,20 @@ export function createApp({ db, metadata, userId, now = () => new Date() }: Depe
       if (!item) throw new Error('The entry was neither added nor found')
       return c.json(item, added ? 201 : 200)
     })
+    .patch('/library/:titleId', validator('json', parseEntryChange), async (c) => {
+      // TODO: "today" uses this computer's time zone. Once the API runs on a server, the site
+      // must send the user's date, or late evenings land on the wrong day.
+      const titleId = c.req.param('titleId')
+      const item = isUuid(titleId)
+        ? await changeEntry(db, userId, titleId, c.req.valid('json'), now())
+        : null
+      return item ? c.json(item, 200) : c.json(NOT_IN_LIBRARY, 404)
+    })
+    .delete('/library/:titleId', async (c) => {
+      const titleId = c.req.param('titleId')
+      const removed = isUuid(titleId) && (await removeEntry(db, userId, titleId))
+      return removed ? c.body(null, 204) : c.json(NOT_IN_LIBRARY, 404)
+    })
 }
 
-const MAX_POSTGRES_INTEGER = 2_147_483_647
-
-function parseTmdbRef(body: unknown): TmdbRef {
-  if (typeof body === 'object' && body !== null && 'type' in body && 'id' in body) {
-    const { type, id } = body
-    const validType = type === 'tv' || type === 'movie'
-    const validId =
-      typeof id === 'number' && Number.isInteger(id) && id > 0 && id <= MAX_POSTGRES_INTEGER
-    if (validType && validId) return { type, id }
-  }
-  throw new HTTPException(400, { message: 'Send a type ("tv" or "movie") and a TMDB id.' })
-}
+const NOT_IN_LIBRARY = { error: "That title isn't in your library." }
