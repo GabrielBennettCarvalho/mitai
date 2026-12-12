@@ -1,11 +1,16 @@
-import type { MetadataSource, SearchResult, TitleData, TmdbRef } from '@mitai/domain'
+import type {
+  LibraryItem,
+  MetadataSource,
+  SearchResult,
+  TitleData,
+  TmdbRef,
+} from '@mitai/domain'
 import { sql } from 'drizzle-orm'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from './app.ts'
 import { connect } from './db/connect.ts'
 import type { Database } from './db/connect.ts'
-import type { LibraryItem } from './db/library.ts'
-import { titles, users } from './db/schema.ts'
+import { progressHistory, titles, users } from './db/schema.ts'
 import { TmdbError } from './tmdb/TmdbSource.ts'
 
 const ME = '00000000-0000-4000-8000-000000000001'
@@ -17,6 +22,7 @@ const frierenRef: TmdbRef = { type: 'tv', id: 209867 }
 const frieren: TitleData = {
   tmdb: frierenRef,
   name: 'Frieren',
+  originalName: '葬送のフリーレン',
   otherNames: ['Sousou no Frieren'],
   mediaType: 'anime',
   posterUrl: null,
@@ -28,6 +34,7 @@ const frieren: TitleData = {
 const sameNumberMovie: TitleData = {
   tmdb: { type: 'movie', id: 209867 },
   name: 'Some Movie',
+  originalName: null,
   otherNames: [],
   mediaType: 'movie',
   posterUrl: null,
@@ -38,6 +45,7 @@ const sameNumberMovie: TitleData = {
 const searchResult: SearchResult = {
   tmdb: frierenRef,
   name: 'Frieren',
+  originalName: '葬送のフリーレン',
   mediaType: 'anime',
   year: 2023,
   posterUrl: null,
@@ -207,5 +215,150 @@ describe('GET /library', () => {
     await add(frierenRef, ME, new Date('2026-12-01T00:00:00.000Z'))
     await add({ type: 'movie', id: 209867 }, ME, new Date('2026-12-05T00:00:00.000Z'))
     expect((await library()).map((item) => item.title.name)).toEqual(['Some Movie', 'Frieren'])
+  })
+})
+
+const movieRef: TmdbRef = { type: 'movie', id: 209867 }
+
+async function addAndGetId(ref: TmdbRef, userId = ME): Promise<string> {
+  return ((await (await add(ref, userId)).json()) as LibraryItem).title.id
+}
+
+describe('PATCH /library/:titleId', () => {
+  function change(titleId: string, body: unknown, userId = ME) {
+    return appFor(userId, new Date('2026-12-20T12:00:00.000Z')).request(`/library/${titleId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  }
+
+  it('saves the new status and what the rules say goes with it', async () => {
+    const id = await addAndGetId(movieRef)
+    const response = await change(id, { status: 'completed' })
+    expect(response.status).toBe(200)
+
+    const changed = (await response.json()) as LibraryItem
+    expect(changed.entry).toMatchObject({
+      status: 'completed',
+      progress: 1,
+      startedAt: null,
+      finishedAt: null,
+    })
+    expect(await library()).toEqual([changed])
+  })
+
+  it('keeps a history, but only when progress changes', async () => {
+    const id = await addAndGetId(movieRef)
+    await change(id, { status: 'watching' })
+    expect(await db.select().from(progressHistory)).toEqual([])
+
+    await change(id, { status: 'completed' })
+    await change(id, { status: 'planned' })
+    const rows = await db.select().from(progressHistory)
+    expect(rows.map((row) => [row.fromProgress, row.toProgress, row.cause])).toEqual([
+      [0, 1, 'status'],
+      [1, 0, 'status'],
+    ])
+  })
+
+  it('records watched episodes as such, with the date when following along', async () => {
+    const id = await addAndGetId(frierenRef)
+    const response = await change(id, { progress: 1 })
+    expect(((await response.json()) as LibraryItem).entry).toMatchObject({
+      status: 'watching',
+      progress: 1,
+      startedAt: '2026-12-20',
+    })
+    const rows = await db.select().from(progressHistory)
+    expect(rows.map((row) => [row.fromProgress, row.toProgress, row.cause])).toEqual([
+      [0, 1, 'episodes'],
+    ])
+  })
+
+  it('saves dates the user fills in', async () => {
+    const id = await addAndGetId(movieRef)
+    await change(id, { status: 'completed' })
+    const dates = { startedAt: '2016-11-10', finishedAt: '2016-11-10' }
+    expect((await change(id, dates)).status).toBe(200)
+    expect((await library())[0]?.entry).toMatchObject(dates)
+  })
+
+  it.each([{ progress: 39 }, { progress: -1 }, { startedAt: '2020-01-01', finishedAt: null }])(
+    'answers 409 when the rules refuse %j',
+    async (body) => {
+      const id = await addAndGetId(frierenRef)
+      expect((await change(id, body)).status).toBe(409)
+    },
+  )
+
+  it('explains why a series still being released cannot be Completed, and changes nothing', async () => {
+    const id = await addAndGetId(frierenRef)
+    const response = await change(id, { status: 'completed' })
+    expect(response.status).toBe(409)
+    expect(await response.json()).toEqual({
+      error: "A title that's still being released can't be Completed.",
+    })
+    expect((await library())[0]?.entry.status).toBe('planned')
+  })
+
+  it("never changes another user's entry", async () => {
+    const id = await addAndGetId(frierenRef, SOMEONE_ELSE)
+    expect((await change(id, { status: 'watching' }, ME)).status).toBe(404)
+    expect((await library(SOMEONE_ELSE))[0]?.entry.status).toBe('planned')
+  })
+
+  it.each(['not-an-id', '00000000-0000-4000-8000-00000000dead'])('answers 404 for %s', async (id) => {
+    expect((await change(id, { status: 'watching' })).status).toBe(404)
+  })
+
+  it.each([
+    {},
+    null,
+    [],
+    { status: 'finished' },
+    { status: 1 },
+    { progress: '5' },
+    { progress: 1.5 },
+    { progress: 3_000_000_000 },
+    { startedAt: '2020-01-01' },
+    { startedAt: 2020, finishedAt: null },
+    { status: 'watching', progress: 3 },
+    { score: 10 },
+  ])('refuses %j', async (body) => {
+    const id = await addAndGetId(frierenRef)
+    expect((await change(id, body)).status).toBe(400)
+  })
+})
+
+describe('DELETE /library/:titleId', () => {
+  function remove(titleId: string, userId = ME) {
+    return appFor(userId).request(`/library/${titleId}`, { method: 'DELETE' })
+  }
+
+  it('removes the entry with its history, and keeps the shared title', async () => {
+    const id = await addAndGetId(frierenRef)
+    await appFor(ME).request(`/library/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"progress":5}',
+    })
+    expect((await remove(id)).status).toBe(204)
+    expect(await library()).toEqual([])
+    expect(await db.select().from(progressHistory)).toEqual([])
+    expect(await db.select().from(titles)).toHaveLength(1)
+  })
+
+  it("never removes another user's entry", async () => {
+    const id = await addAndGetId(frierenRef, SOMEONE_ELSE)
+    expect((await remove(id, ME)).status).toBe(404)
+    expect(await library(SOMEONE_ELSE)).toHaveLength(1)
+  })
+
+  it('answers 404 when it was already removed, or the id makes no sense', async () => {
+    const id = await addAndGetId(frierenRef)
+    await remove(id)
+    expect((await remove(id)).status).toBe(404)
+    expect((await remove('not-an-id')).status).toBe(404)
   })
 })

@@ -14,6 +14,8 @@ interface SearchHit {
   media_type: 'tv' | 'movie' | 'person'
   name?: string
   title?: string
+  original_name?: string
+  original_title?: string
   original_language?: string
   genre_ids?: number[]
   first_air_date?: string
@@ -54,9 +56,11 @@ export class TmdbSource implements MetadataSource {
     })
     return (page?.results ?? []).flatMap((hit) => {
       if (hit.media_type === 'person') return []
+      const name = hit.name ?? hit.title ?? ''
       return {
         tmdb: { type: hit.media_type, id: hit.id },
-        name: hit.name ?? hit.title ?? '',
+        name,
+        originalName: originalNameOf(hit, name),
         mediaType: mediaTypeOf(hit.media_type, hit.original_language, hit.genre_ids ?? []),
         year: yearOf(hit.first_air_date ?? hit.release_date),
         posterUrl: posterUrlOf(hit.poster_path),
@@ -76,6 +80,7 @@ export class TmdbSource implements MetadataSource {
     return {
       tmdb: ref,
       name,
+      originalName: originalNameOf(details, name),
       otherNames: otherNamesOf(details, name),
       mediaType: mediaTypeOf(ref.type, details.original_language, genreIds),
       posterUrl: posterUrlOf(details.poster_path),
@@ -121,6 +126,15 @@ function seasonsOf(details: Details): TitleData['seasons'] {
       name: season.name,
       episodes: season.episode_count,
     }))
+}
+
+function originalNameOf(
+  source: { original_name?: string; original_title?: string },
+  name: string,
+): string | null {
+  const original = source.original_name ?? source.original_title
+  // BLEACH under Bleach would only be noise.
+  return original && original.toLowerCase() !== name.toLowerCase() ? original : null
 }
 
 function otherNamesOf(details: Details, name: string): string[] {

@@ -50,6 +50,7 @@ describe('search', () => {
           id: 209867,
           media_type: 'tv',
           name: 'Frieren',
+          original_name: '葬送のフリーレン',
           original_language: 'ja',
           genre_ids: [16],
           first_air_date: '2023-09-29',
@@ -64,6 +65,7 @@ describe('search', () => {
       {
         tmdb: { type: 'tv', id: 209867 },
         name: 'Frieren',
+        originalName: '葬送のフリーレン',
         mediaType: 'anime',
         year: 2023,
         posterUrl: 'https://image.tmdb.org/t/p/w342/frieren.jpg',
@@ -71,6 +73,7 @@ describe('search', () => {
       {
         tmdb: { type: 'movie', id: 329865 },
         name: 'Arrival',
+        originalName: null,
         mediaType: 'movie',
         year: null,
         posterUrl: null,
@@ -97,6 +100,7 @@ describe('fetchTitle', () => {
     expect(title).toMatchObject({
       tmdb: { type: 'tv', id: 209867 },
       name: "Frieren: Beyond Journey's End",
+      originalName: '葬送のフリーレン',
       mediaType: 'anime',
       ended: false,
       seasons: [{ number: 1, name: 'Season 1', episodes: 38 }],
@@ -114,12 +118,18 @@ describe('fetchTitle', () => {
     ])
   })
 
+  it('has no original name when only the capitals differ', async () => {
+    const { source } = tmdbAnswering({ ...frieren, name: 'Bleach', original_name: 'BLEACH' })
+    expect((await source.fetchTitle({ type: 'tv', id: 30984 }))?.originalName).toBeNull()
+  })
+
   it('reads a movie as one season with one episode', async () => {
     const { source } = tmdbAnswering(arrival)
     const title = await source.fetchTitle({ type: 'movie', id: 329865 })
 
     expect(title).toMatchObject({
       name: 'Arrival',
+      originalName: null,
       otherNames: ['Story of Your Life', 'O Primeiro Encontro'],
       mediaType: 'movie',
       ended: true,

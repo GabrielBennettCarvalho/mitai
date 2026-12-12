@@ -7,3 +7,10 @@ export function toLocalDate(instant: Date): LocalDate {
   const day = String(instant.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+/** Whether this is a day that exists, as 'YYYY-MM-DD'. 2026-02-30 isn't. */
+export function isLocalDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "titles" ADD COLUMN "original_name" text;

@@ -4,6 +4,8 @@ import {
   boolean,
   check,
   date,
+  foreignKey,
+  index,
   integer,
   pgTable,
   primaryKey,
@@ -25,6 +27,7 @@ export const titles = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     name: text('name').notNull(),
+    originalName: text('original_name'),
     mediaType: text('media_type').$type<MediaType>().notNull(),
     posterUrl: text('poster_url'),
     ended: boolean('ended').notNull(),
@@ -93,5 +96,29 @@ export const libraryEntries = pgTable(
     primaryKey({ columns: [table.userId, table.titleId] }),
     check('progress_not_negative', sql`${table.progress} >= 0`),
     check('score_from_1_to_10', sql`${table.score} between 1 and 10`),
+  ],
+)
+
+/** One row each time progress changes. Entries only hold the current total, and what isn't
+ * recorded when it happens can't be recovered later (decision 0004). */
+export const progressHistory = pgTable(
+  'progress_history',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    titleId: uuid('title_id').notNull(),
+    fromProgress: integer('from_progress').notNull(),
+    toProgress: integer('to_progress').notNull(),
+    // Marking a series Completed can jump 28 episodes at once. A chart of episodes per
+    // day needs to tell that apart from watching 28 episodes in a day.
+    cause: text('cause').$type<'status' | 'episodes'>().notNull(),
+    changedAt: instant('changed_at').notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId, table.titleId],
+      foreignColumns: [libraryEntries.userId, libraryEntries.titleId],
+    }).onDelete('cascade'),
+    index('progress_history_by_user').on(table.userId, table.changedAt),
   ],
 )

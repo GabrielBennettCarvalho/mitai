@@ -4,6 +4,8 @@ import type { MediaType, Title, TmdbRef } from './types.ts'
 export interface SearchResult {
   tmdb: TmdbRef
   name: string
+  /** Null when it's the same as `name`. */
+  originalName: string | null
   mediaType: MediaType
   year: number | null
   posterUrl: string | null
