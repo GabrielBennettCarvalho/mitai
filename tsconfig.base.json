@@ -4,6 +4,10 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "noEmit": true,
+    // Node runs our .ts files directly: imports name the real file, and only syntax
+    // that can simply be erased is allowed (no enums, for example).
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,

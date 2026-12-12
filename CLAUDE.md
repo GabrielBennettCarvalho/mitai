@@ -28,8 +28,15 @@ domain/src/       @mitai/domain: types (Title, LibraryEntry), rules, the Metadat
   testing/        makeTitle and makeEntry, for tests only
 web/src/          @mitai/web: the React site
   ui/             grouped by feature, shared pieces in components/
-api/              the server (not created yet)
+api/src/          @mitai/api: the server
+  app.ts          the endpoints; server.ts starts them
+  db/             tables (schema.ts) and queries
+  tmdb/           TmdbSource, the only code that talks to TMDB
+api/migrations/   generated SQL: change schema.ts, then run `npm run db:generate --workspace api`
 ```
+- **Run it:** `npm run dev:api` (port 3000) and `npm run dev` (the site). The TMDB token goes in `api/.env`, copied from `api/.env.example`. Never commit it or paste it in chat.
+- **Local database:** PGlite, which is Postgres inside Node, saved in `api/.data/`. Tests use one in memory.
+- **No login yet:** the API uses one fixed user and only listens on this computer. It must not be deployed until there is a login.
 - **Dependencies point inward.** `web` and `api` use `domain` through `@mitai/domain` and never import each other. `domain` never imports React, browser APIs, `fetch` or the database; its `tsconfig.json` makes browser code a compile error.
 - **Domain rules are pure functions on immutable data** (decision 0002). They take the current time as an argument instead of reading the clock, so they are easy to test.
 - One module, one job. Small files with clear names.

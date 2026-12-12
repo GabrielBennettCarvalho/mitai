@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toLocalDate } from './dates'
+import { toLocalDate } from './dates.ts'
 
 describe('toLocalDate', () => {
   it('formats the local calendar date with zero padding', () => {

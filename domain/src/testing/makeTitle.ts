@@ -1,4 +1,4 @@
-import type { Title } from '../types'
+import type { Title } from '../types.ts'
 
 /** A valid title for tests: a series that ended, with 12 + 16 episodes. */
 export function makeTitle(overrides: Partial<Title> = {}): Title {
