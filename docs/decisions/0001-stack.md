@@ -1,6 +1,6 @@
 ﻿# 0001: React + TypeScript + Vite, localStorage first
 
-Status: accepted
+Status: accepted for React, TypeScript and Vite. The localStorage and static hosting parts are replaced by 0004.
 
 ## Decision
 A single-page app built with React, TypeScript in strict mode and Vite, hosted as a static site (GitHub Pages). Data is kept in the browser's localStorage, with JSON export/import.

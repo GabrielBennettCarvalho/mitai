@@ -4,31 +4,33 @@ Mitai (見たい, "I want to watch") is a watch tracker for anime, TV and movies
 
 ## Current phase: MVP
 Build only this:
-1. Add a title by searching (AniList for anime, TMDB for movies/TV) or by typing it in by hand
+1. Add a title by searching TMDB in any language, or by typing it in by hand
 2. Status per title: Plan to watch / Watching / Completed / Dropped
-3. Episode progress (with a +1 button), score 1–10, notes, start and finish dates
-4. Library view with filters (status, type), search and sort
-5. Saved in localStorage, plus JSON export/import
+3. Progress in episodes watched across the series (with a +1 button), score 1–10 for the whole series, notes, start and finish dates
+4. Home opens on what I'm watching now; the full library has filters (status, type), search and sort
+5. Saved on our server behind a login, with only my account at first
 
-Nothing beyond the MVP gets built until the MVP is pleasant to use every day.
+Build one thin path end to end first: search for a series, add it, see it in the list. Nothing beyond the MVP gets built until the MVP is pleasant to use every day.
 
 ## Stack and architecture
 - **App:** TypeScript (strict) + Vite + React. Plain React: no framework and no state-management library unless we agree to add one.
 - **Tests:** Vitest. **Lint:** ESLint. CI runs typecheck, lint, tests and build on every push and PR.
-- **Storage:** localStorage for now, behind the `LibraryStore` interface, so a backend can replace it later without touching the rules.
-- **Metadata:** search goes through the `MetadataSource` interface. The UI never calls AniList or TMDB directly.
+- **API:** our own, in TypeScript, with Postgres (decision 0004). Framework, login and hosting are not chosen yet.
+- **Data:** the shared catalogue (copied from outside sources) is kept apart from each user's library. Every library row belongs to a user, and the API checks that on every request.
+- **Metadata:** TMDB for everything (decision 0003). Only our API calls it, through the `MetadataSource` interface, and the key stays on the server.
 - Keep it simple. Ask before adding a dependency.
 
 ## Code structure
+Agreed, not built yet: one repository with three npm workspaces. `domain` (rules and types) is shared by `web` (the React site) and `api` (the server), and those two never import each other.
+
+The code today is still a single package. `Entry` and `LibraryStore` date from before decision 0004 and will change.
 ```
 docs/             ROADMAP.md, decisions/
 src/
   domain/         rules and types: pure TS, with the LibraryStore and MetadataSource interfaces
-  sources/        AniListSource, TmdbSource
-  storage/        LocalStorageStore, export/import
-  ui/             React, grouped by feature (library/, search/, entry/), shared pieces in components/
+  ui/             React, grouped by feature, shared pieces in components/
 ```
-- **Dependencies point inward.** `ui`, `sources` and `storage` use `domain`. `domain` never imports React, browser APIs or `fetch`.
+- **Dependencies point inward.** Everything else uses `domain`. `domain` never imports React, browser APIs, `fetch` or the database.
 - **Domain rules are pure functions on immutable data** (decision 0002). They take the current time as an argument instead of reading the clock, so they are easy to test.
 - One module, one job. Small files with clear names.
 - In `ui/`, code used by one feature lives in that feature's folder. It moves to `components/` once a second feature uses it.
@@ -41,7 +43,16 @@ Claude writes a lot of the code, but I must be able to understand and defend eve
 - **Fix causes, not symptoms.**
 - **Name the shortcuts.** If something is a workaround, say so in the summary and leave a `TODO` explaining why.
 - **No speculative code.** No abstractions or features "for later" beyond the agreed interfaces (`LibraryStore`, `MetadataSource`).
-- **I write parts myself too.** When a piece is a good exercise (small, self-contained, teaches something real), offer it to me before writing it. Keep it to about an hour, because I also have exams. Set it up with the types, a stub and failing tests, then review what I write. I can say "you do it", and then Claude writes it as normal. Plumbing (config, boilerplate, CI) stays with Claude.
+- **I write parts myself too, but exercises are not the focus.** Once a design is agreed, offer me a piece if writing it teaches something real (small, self-contained, about an hour, because I also have exams). If I take it, set it up with a stub and failing tests, then review what I write. Otherwise Claude writes it and I review. Plumbing (config, boilerplate, CI) stays with Claude.
+
+## Designing together
+Deciding what exists and why is the part I most want to be in, more than filling in functions.
+- **Agree on the domain first.** Types, rules and what a feature does are settled with me before any code, stub or test. If Claude made up a type or a rule, say so.
+- **Ask me how I'd use it, then propose something concrete.** I know what I want from the app; Claude knows more about how to build it. Don't hand me the modelling as homework or quiz me on simple things.
+- **Bring me the real engineering trade-offs.** For each one: the options, what each makes easy or hard, how costly it is to undo, which one Claude would pick, and what would change its mind. Typical ones: what is one record, my data vs data copied from an API, stored vs calculated, browser vs server.
+- **Don't ask about trivia.** If it's easy to change later, pick something sensible and mention it in one line.
+- **One decision at a time,** starting with the one that affects the most.
+- **Past decisions can be reopened** when a new idea puts them in question. Say which one and why.
 
 ## How to work with me
 - Mark Claude's suggestions as *proposed*, never *decided*.
@@ -51,5 +62,6 @@ Claude writes a lot of the code, but I must be able to understand and defend eve
 - When a change adds tooling, config or a new pattern, end the summary with a short **New to this?** section: one line per item saying what it's for.
 - Push back when I'm over-complicating things or drifting past the current phase.
 - When I ask "why", explain properly.
+- When I correct how we work, update this file and tell me what changed. Keep it short: rewrite or remove old rules instead of piling up new ones.
 - Be token-efficient: read only the files you need and keep replies short.
 - Git: feature branches, small and clearly described commits, and a PR for each change.
