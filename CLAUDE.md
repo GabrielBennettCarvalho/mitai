@@ -15,7 +15,7 @@ Build one thin path end to end first: search for a series, add it, see it in the
 ## Stack and architecture
 - **App:** TypeScript (strict) + Vite + React. Plain React: no framework and no state-management library unless we agree to add one.
 - **Tests:** Vitest. **Lint:** ESLint. CI runs typecheck, lint, tests and build on every push and PR.
-- **API:** our own, in TypeScript, with Postgres (decision 0004). Framework, login and hosting are not chosen yet.
+- **API:** our own, in TypeScript, with Hono for the endpoints and Drizzle to talk to Postgres (decision 0004). Login and hosting are not chosen yet.
 - **Data:** the shared catalogue (copied from outside sources) is kept apart from each user's library. Every library row belongs to a user, and the API checks that on every request.
 - **Metadata:** TMDB for everything (decision 0003). Only our API calls it, through the `MetadataSource` interface, and the key stays on the server.
 - Keep it simple. Ask before adding a dependency.

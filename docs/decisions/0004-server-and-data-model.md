@@ -10,6 +10,7 @@ Status: accepted. Replaces the storage and hosting parts of 0001.
 - **Store what the user chose, calculate the rest.** Status is stored. "Up to date" and "3 episodes left" are worked out from progress and the catalogue, so they stay right when a new episode comes out.
 - **A series that is still being released can't be Completed.** Having seen every episode so far leaves it Watching. It becomes Completed on the last episode of a series that has ended.
 - **A TypeScript API with Postgres** holds both. The site only talks to our API.
+- **Drizzle for the database, Hono for the endpoints.** With Drizzle, changing a column breaks the code that uses it at compile time, and its queries stay close to SQL. It's still below version 1.0, so updates may need changes on our side. Hono can give the site the API's types. Prisma hides more of the SQL; Express is better known but does less for us.
 - **One repository, three packages:** `domain`, `web` and `api`. Both sides use the same types and rules, and a change to both is one commit. Two repositories would mean publishing or copying `domain`.
 - **Built for many users, opened to one.** Every library row belongs to a user and the API checks that on every request. At first only Gabriel's account can log in.
 
