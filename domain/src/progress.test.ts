@@ -1,28 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { setProgress, setStatus } from './progress'
-import type { Entry } from './types'
+import { makeEntry } from './testing/makeEntry'
 
 const NOW = new Date(2026, 11, 11, 20, 0)
 const TODAY = '2026-12-11'
-
-function makeEntry(overrides: Partial<Entry> = {}): Entry {
-  return {
-    id: 'e1',
-    title: 'Frieren',
-    mediaType: 'anime',
-    status: 'planned',
-    progress: 0,
-    totalEpisodes: 28,
-    score: null,
-    notes: '',
-    startedAt: null,
-    finishedAt: null,
-    addedAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    source: null,
-    ...overrides,
-  }
-}
 
 describe('setProgress', () => {
   it('rejects negative, fractional and too-large progress', () => {
@@ -104,7 +85,7 @@ describe('setProgress', () => {
 
   it('returns a new entry, leaves the input unchanged and updates updatedAt', () => {
     const entry = makeEntry()
-    const snapshot = structuredClone(entry)
+    const snapshot = makeEntry()
     const result = setProgress(entry, 1, NOW)
     expect(result).not.toBe(entry)
     expect(entry).toEqual(snapshot)
@@ -159,7 +140,7 @@ describe('setStatus', () => {
 
   it('returns a new entry, leaves the input unchanged and updates updatedAt', () => {
     const entry = makeEntry()
-    const snapshot = structuredClone(entry)
+    const snapshot = makeEntry()
     const result = setStatus(entry, 'watching', NOW)
     expect(result).not.toBe(entry)
     expect(entry).toEqual(snapshot)
