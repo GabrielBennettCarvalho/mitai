@@ -1,0 +1,44 @@
+.action,
+.quiet,
+.danger {
+  min-height: var(--control-height);
+  min-width: 4.5rem;
+  padding: 0 1rem;
+  border: 1.5px solid;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action {
+  background: var(--action);
+  border-color: var(--action-border);
+  color: var(--action-text);
+}
+
+.action:hover {
+  background: var(--action-hover);
+}
+
+.quiet,
+.danger {
+  background: transparent;
+  border-color: var(--outline);
+}
+
+.danger {
+  color: var(--text-error);
+}
+
+.quiet:hover,
+.danger:hover {
+  background: var(--panel);
+}
+
+.action[aria-disabled='true'],
+.quiet[aria-disabled='true'] {
+  background: transparent;
+  border-color: var(--outline);
+  color: var(--text-quiet);
+  cursor: default;
+}

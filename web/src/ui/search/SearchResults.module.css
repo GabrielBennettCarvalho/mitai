@@ -1,0 +1,10 @@
+/* A narrow column in the middle, so Add isn't a long way from the title it belongs to. */
+.column {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.hint {
+  padding: 1rem 0;
+  color: var(--text-quiet);
+}

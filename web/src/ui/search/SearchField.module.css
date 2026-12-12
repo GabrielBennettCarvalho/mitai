@@ -1,0 +1,16 @@
+.hint {
+  margin-right: 0.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-poster);
+  color: var(--text-quiet);
+  font: inherit;
+  font-size: var(--size-small);
+}
+
+/* No use on a phone. */
+@media (max-width: 40rem) {
+  .hint {
+    display: none;
+  }
+}

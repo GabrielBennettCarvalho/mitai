@@ -1,0 +1,12 @@
+.heading {
+  margin-bottom: 0.5rem;
+  outline: none;
+}
+
+/* The bottom bar already says Library, and posters need the space. Screen readers still get it. */
+@media (max-width: 40rem) {
+  .heading {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

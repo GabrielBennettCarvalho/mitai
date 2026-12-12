@@ -1,0 +1,35 @@
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+}
+
+.control {
+  display: flex;
+  background: var(--page);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+}
+
+.control input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 0 0 0.75rem;
+  background: none;
+  border: 0;
+}
+
+.control button {
+  min-width: 4rem;
+  background: none;
+  border: 0;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+
+.control button:hover {
+  color: var(--text);
+}

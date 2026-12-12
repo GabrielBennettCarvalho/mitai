@@ -1,0 +1,131 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--page);
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.headerNav a {
+  display: block;
+  padding: 0.5rem 0 0.375rem;
+  border-bottom: 2px solid transparent;
+  color: var(--text-quiet);
+  text-decoration: none;
+}
+
+.headerNav a[aria-current],
+.headerNav a:hover {
+  color: var(--text);
+}
+
+.headerNav a[aria-current] {
+  border-color: currentColor;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Phone only, on the search page. */
+.back {
+  display: none;
+}
+
+.theme {
+  margin-left: auto;
+}
+
+.main {
+  flex: 1;
+  position: relative;
+  padding: 1rem 0 3rem;
+}
+
+.bottomBar {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .headerNav,
+  .search {
+    display: none;
+  }
+
+  .header {
+    position: static;
+  }
+
+  .main {
+    padding-top: 0;
+  }
+
+  .bottomBar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    margin: 0 calc(-1 * var(--page-margin));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--page);
+    border-top: 1px solid var(--divider);
+  }
+
+  .bottomBar a {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.125rem;
+    padding: 0.625rem 0;
+    color: var(--text-quiet);
+    font-size: var(--size-small);
+    text-decoration: none;
+  }
+
+  .bottomBar a[aria-current] {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .frame[data-searching] .header {
+    position: sticky;
+    gap: 0.25rem;
+    padding: 0.75rem 0;
+  }
+
+  .frame[data-searching] .brand,
+  .frame[data-searching] .theme,
+  .frame[data-searching] .bottomBar {
+    display: none;
+  }
+
+  .frame[data-searching] .search {
+    display: block;
+  }
+
+  .frame[data-searching] .back {
+    display: grid;
+    place-items: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    margin-left: -0.75rem;
+  }
+}

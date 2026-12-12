@@ -1,0 +1,32 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tabs button {
+  min-height: var(--control-height);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-quiet);
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--text);
+}
+
+.tabs button[aria-pressed='true'] {
+  border-color: currentColor;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tabs span {
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+  font-weight: 400;
+}

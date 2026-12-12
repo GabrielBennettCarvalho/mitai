@@ -1,0 +1,27 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-bottom: 1.5rem;
+}
+
+.query {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+@media (max-width: 40rem) {
+  .controls {
+    margin-bottom: 1rem;
+  }
+
+  /* The field gets its own row, and the two menus share the next one. */
+  .controls > * {
+    flex: 1;
+  }
+
+  .query {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

@@ -1,0 +1,40 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--control-height);
+  padding-left: 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+}
+
+.field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: var(--text-quiet);
+  opacity: 1;
+}
+
+.field button {
+  align-self: stretch;
+  min-width: var(--control-height);
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  color: var(--text-quiet);
+  font-size: var(--size-small);
+  cursor: pointer;
+}
