@@ -1,5 +1,6 @@
 // What other packages can import from '@mitai/domain'.
-export * from './dates'
-export * from './progress'
-export type * from './MetadataSource'
-export type * from './types'
+export * from './dates.ts'
+export * from './newEntry.ts'
+export * from './progress.ts'
+export type * from './MetadataSource.ts'
+export type * from './types.ts'

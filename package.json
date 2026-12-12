@@ -5,10 +5,12 @@
   "type": "module",
   "workspaces": [
     "domain",
+    "api",
     "web"
   ],
   "scripts": {
     "dev": "npm run dev --workspace web",
+    "dev:api": "npm run dev --workspace api",
     "build": "npm run typecheck && npm run build --workspace web",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint .",

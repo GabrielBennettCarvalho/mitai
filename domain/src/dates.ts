@@ -1,4 +1,4 @@
-import type { LocalDate } from './types'
+import type { LocalDate } from './types.ts'
 
 /** The calendar date of `instant` in the local time zone, as 'YYYY-MM-DD'. */
 export function toLocalDate(instant: Date): LocalDate {

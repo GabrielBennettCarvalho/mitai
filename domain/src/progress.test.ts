@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { setProgress, setStatus, totalEpisodes } from './progress'
-import { makeEntry } from './testing/makeEntry'
-import { makeTitle } from './testing/makeTitle'
+import { setProgress, setStatus, totalEpisodes } from './progress.ts'
+import { makeEntry } from './testing/makeEntry.ts'
+import { makeTitle } from './testing/makeTitle.ts'
 
 const NOW = new Date(2026, 11, 11, 20, 0)
 const TODAY = '2026-12-11'

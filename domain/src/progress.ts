@@ -1,5 +1,5 @@
-import { toLocalDate } from './dates'
-import type { LibraryEntry, Status, Title } from './types'
+import { toLocalDate } from './dates.ts'
+import type { LibraryEntry, Status, Title } from './types.ts'
 
 // The rules for progress and status. If you change one, update progress.test.ts too.
 //

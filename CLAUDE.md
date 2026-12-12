@@ -15,7 +15,7 @@ Build one thin path end to end first: search for a series, add it, see it in the
 ## Stack and architecture
 - **App:** TypeScript (strict) + Vite + React. Plain React: no framework and no state-management library unless we agree to add one.
 - **Tests:** Vitest. **Lint:** ESLint. CI runs typecheck, lint, tests and build on every push and PR.
-- **API:** our own, in TypeScript, with Postgres (decision 0004). Framework, login and hosting are not chosen yet.
+- **API:** our own, in TypeScript, with Hono for the endpoints and Drizzle to talk to Postgres (decision 0004). Login and hosting are not chosen yet.
 - **Data:** the shared catalogue (copied from outside sources) is kept apart from each user's library. Every library row belongs to a user, and the API checks that on every request.
 - **Metadata:** TMDB for everything (decision 0003). Only our API calls it, through the `MetadataSource` interface, and the key stays on the server.
 - Keep it simple. Ask before adding a dependency.
@@ -28,8 +28,15 @@ domain/src/       @mitai/domain: types (Title, LibraryEntry), rules, the Metadat
   testing/        makeTitle and makeEntry, for tests only
 web/src/          @mitai/web: the React site
   ui/             grouped by feature, shared pieces in components/
-api/              the server (not created yet)
+api/src/          @mitai/api: the server
+  app.ts          the endpoints; server.ts starts them
+  db/             tables (schema.ts) and queries
+  tmdb/           TmdbSource, the only code that talks to TMDB
+api/migrations/   generated SQL: change schema.ts, then run `npm run db:generate --workspace api`
 ```
+- **Run it:** `npm run dev:api` (port 3000) and `npm run dev` (the site). The TMDB token goes in `api/.env`, copied from `api/.env.example`. Never commit it or paste it in chat.
+- **Local database:** PGlite, which is Postgres inside Node, saved in `api/.data/`. Tests use one in memory.
+- **No login yet:** the API uses one fixed user and only listens on this computer. It must not be deployed until there is a login.
 - **Dependencies point inward.** `web` and `api` use `domain` through `@mitai/domain` and never import each other. `domain` never imports React, browser APIs, `fetch` or the database; its `tsconfig.json` makes browser code a compile error.
 - **Domain rules are pure functions on immutable data** (decision 0002). They take the current time as an argument instead of reading the clock, so they are easy to test.
 - One module, one job. Small files with clear names.

@@ -1,4 +1,4 @@
-import type { LibraryEntry } from '../types'
+import type { LibraryEntry } from '../types.ts'
 
 /** A valid library entry for tests. Pass only the fields the test cares about. */
 export function makeEntry(overrides: Partial<LibraryEntry> = {}): LibraryEntry {
