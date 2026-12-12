@@ -16,7 +16,18 @@ We compared six anime on both sites in December 2026 (Attack on Titan, Frieren, 
 ## Known limits
 - Some anime show as one long season. TMDB's community episode groups could fix that, but a series can have several and we would have to pick.
 - Some endings are filed under specials. Attack on Titan reaches 87 of 87 without its last two episodes.
-- We checked TMDB's public pages, not its API. Check these cases again once we have a key.
+- Some stories finish in movies. TMDB says Demon Slayer has ended at 63 episodes, and its final movies are separate titles.
+
+The API gave the same totals as the comparison for all six.
+
+## What TMDB's terms ask of us
+From the [API terms](https://www.themoviedb.org/api-terms-of-use), read in December 2026:
+- **Nothing cached for more than 6 months.** Every catalogue title must be refreshed or removed before then. `titles.refreshed_at` records when; the refresh itself is not built yet.
+- **Credit them:** their logo, smaller than ours, and the exact notice from section 3 of the terms.
+- **No money:** no ads, fees or paid features without a written agreement.
+- **No machine learning or AI with their data,** so no recommendation model of our own trained on it.
+- **They can end access at any time,** and we would have to delete everything that came from them. What users recorded is in separate tables and would stay.
+- **Use the API, not their web pages.** Reading the site with scripts is not allowed. The comparison above did that before we had read the terms.
 
 ## Alternatives
 - **AniList for anime:** better at announced seasons (it already lists Frieren's third). Worth adding later just for new-season alerts.

@@ -30,4 +30,4 @@ Status: accepted. Replaces the storage and hosting parts of 0001.
 - Login uses an existing library or provider, never our own password code.
 
 ## Before letting other people in
-Open sign-up, rate limits, account deletion and data export (GDPR), and a check that our use fits the TMDB and AniList terms, including how long data may be stored.
+Open sign-up, rate limits, account deletion and data export (GDPR), and an email to TMDB to confirm that a public, free site is fine. Their terms are vague about it. If we use AniList by then, check its terms too.
